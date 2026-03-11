@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agent Status Panel</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <main class="wrap">
+    <section class="card">
+      <div class="topline">
+        <span class="eyebrow">KanyeClaw</span>
+        <span id="updated" class="muted">loading...</span>
+      </div>
+      <div class="hero">
+        <div id="pulse" class="pulse coding"></div>
+        <div>
+          <h1 id="state">STARTING</h1>
+          <p id="timer" class="timer">0m in state</p>
+          <p id="title" class="title">Preparing status panel…</p>
+          <p id="detail" class="detail">If this is moving, I’m alive.</p>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="mini-card">
+          <p class="label">Last checkpoint</p>
+          <p id="checkpoint" class="value">—</p>
+        </div>
+        <div class="mini-card">
+          <p class="label">Needs input</p>
+          <p id="needsInput" class="value">No</p>
+        </div>
+        <div class="mini-card">
+          <p class="label">Last commit</p>
+          <p id="commit" class="value">—</p>
+        </div>
+        <div class="mini-card wide">
+          <p class="label">Blocker</p>
+          <p id="blocker" class="value muted">None right now.</p>
+        </div>
+      </div>
+
+      <div class="legend">
+        <span><b>Green</b> coding</span>
+        <span><b>Blue</b> thinking</span>
+        <span><b>Amber</b> replying</span>
+        <span><b>Gray</b> waiting</span>
+        <span><b>Red</b> stuck/watchdog</span>
+      </div>
+    </section>
+  </main>
+  <script>
+    let lastState = null;
+
+    function formatDuration(iso) {
+      const then = new Date(iso || Date.now()).getTime();
+      const diff = Math.max(0, Date.now() - then);
+      const mins = Math.floor(diff / 60000);
+      const secs = Math.floor((diff % 60000) / 1000);
+      if (mins > 0) return `${mins}m ${secs}s in state`;
+      return `${secs}s in state`;
+    }
+
+    async function refresh() {
+      try {
+        const res = await fetch('/api/status', { cache: 'no-store' });
+        const data = await res.json();
+        lastState = data;
+        document.getElementById('state').textContent = (data.state || 'unknown').toUpperCase();
+        document.getElementById('title').textContent = data.title || '';
+        document.getElementById('detail').textContent = data.detail || '';
+        document.getElementById('updated').textContent = 'Updated ' + new Date(data.updatedAt || Date.now()).toLocaleTimeString();
+        document.getElementById('timer').textContent = formatDuration(data.stateSince || data.updatedAt);
+        document.getElementById('checkpoint').textContent = data.lastCheckpoint || '—';
+        document.getElementById('needsInput').textContent = data.needsInput ? 'Yes' : 'No';
+        document.getElementById('blocker').textContent = data.blocker || 'None right now.';
+        const commitText = data.lastCommitHash ? `${data.lastCommitHash} · ${data.lastCommitTitle || ''}` : '—';
+        document.getElementById('commit').textContent = commitText;
+        const pulse = document.getElementById('pulse');
+        pulse.className = 'pulse ' + (data.state || 'idle');
+      } catch (e) {
+        document.getElementById('detail').textContent = 'Could not reach local status API.';
+      }
+    }
+
+    refresh();
+    setInterval(() => {
+      if (lastState) {
+        document.getElementById('timer').textContent = formatDuration(lastState.stateSince || lastState.updatedAt);
+      }
+    }, 1000);
+    setInterval(refresh, 3000);
+  </script>
+</body>
+</html>

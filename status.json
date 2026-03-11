@@ -1,0 +1,16 @@
+{
+  "state": "replying",
+  "title": "Replying to you",
+  "detail": "Refreshing the local panel so you can see a real state change.",
+  "updatedAt": "2026-03-11T16:04:39.357Z",
+  "stateSince": "2026-03-10T23:53:51.461Z",
+  "needsInput": false,
+  "blocker": "",
+  "lastCheckpoint": "Pushed dashboard state visibility pass for ChallengeEscrow.",
+  "repoPath": "/home/kdot/projects/challenge-escrow",
+  "lastCommitHash": "041ba1f",
+  "lastCommitTitle": "feat: roadmap item 5 - improve notification feedback",
+  "lastCommitAt": "2026-03-11T08:17:57-05:00",
+  "repoDirty": true,
+  "repoDirtySummary": "?? PROJECT_HANDOFF.md\n?? ROADMAP.md"
+}
